@@ -2,6 +2,11 @@
 # Builds StickMaker.app next to this script, signed for this Mac only.
 set -eu
 cd "$(dirname "$0")"
+xcrun --find actool >/dev/null 2>&1 || {
+  echo "StickMaker needs the full Xcode app. Install it, open it once, then run:" >&2
+  echo "  sudo xcode-select -s /Applications/Xcode.app" >&2
+  exit 1
+}
 swift build -c release --product StickMaker
 app=StickMaker.app
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
