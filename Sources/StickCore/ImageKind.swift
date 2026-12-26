@@ -12,7 +12,10 @@ public enum ImageKind: Equatable, Sendable {
         let head = [UInt8](try file.read(upToCount: 1024) ?? Data())
         guard head.count == 1024 else { throw StickError("This file is too small to be a bootable image.") }
 
-        let compressed: [[UInt8]] = [[0xFD, 0x37, 0x7A, 0x58, 0x5A], [0x1F, 0x8B], [0x28, 0xB5, 0x2F, 0xFD], [0x42, 0x5A, 0x68], [0x50, 0x4B, 3, 4], [0x37, 0x7A, 0xBC, 0xAF]]
+        let compressed: [[UInt8]] = [
+            [0xFD, 0x37, 0x7A, 0x58, 0x5A], [0x1F, 0x8B], [0x28, 0xB5, 0x2F, 0xFD], [0x42, 0x5A, 0x68], [0x50, 0x4B, 3, 4],
+            [0x37, 0x7A, 0xBC, 0xAF],
+        ]
         if compressed.contains(where: { head.starts(with: $0) }) {
             throw StickError("This file is compressed. Unpack it first, then choose the image inside.")
         }

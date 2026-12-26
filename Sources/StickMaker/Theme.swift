@@ -13,11 +13,12 @@ enum Appearance: String, CaseIterable {
 
     /// Set on the whole app, so alerts and Settings follow along too.
     @MainActor func apply() {
-        NSApplication.shared.appearance = switch self {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
-        }
+        NSApplication.shared.appearance =
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
     }
 }
 
@@ -90,11 +91,18 @@ struct SettingsView: View {
     }
 
     private func swatch(_ option: Theme) -> some View {
-        Button { theme = option } label: {
+        Button {
+            theme = option
+        } label: {
             VStack(spacing: 6) {
                 Circle()
-                    .fill(option.palette.map { AnyShapeStyle(LinearGradient(colors: [$0.deep, $0.main, $0.end], startPoint: .topLeading, endPoint: .bottomTrailing)) }
-                        ?? AnyShapeStyle(.background))
+                    .fill(
+                        option.palette.map {
+                            AnyShapeStyle(
+                                LinearGradient(colors: [$0.deep, $0.main, $0.end], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                            ?? AnyShapeStyle(.background)
+                    )
                     .overlay { Circle().strokeBorder(.separator) }
                     .frame(width: 34, height: 34)
                     .padding(4)

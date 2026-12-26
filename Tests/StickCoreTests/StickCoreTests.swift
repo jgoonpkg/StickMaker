@@ -21,12 +21,16 @@ import Testing
         "BusProtocol": "USB", "VirtualOrPhysical": "Physical", "TotalSize": Int64(31_042_043_904),
         "DeviceBlockSize": 512, "MediaName": "USB DISK 3.0",
     ]
-    let list: [String: Any] = ["AllDisksAndPartitions": [
-        ["DeviceIdentifier": "disk7", "Partitions": [["DeviceIdentifier": "disk7s1", "VolumeName": "BOOT"]]],
-        ["DeviceIdentifier": "disk9", "APFSPhysicalStores": [["DeviceIdentifier": "disk7s2"]],
-         "APFSVolumes": [["DeviceIdentifier": "disk9s1", "VolumeName": "Backup"]]],
-        ["DeviceIdentifier": "disk70", "VolumeName": "Other"],
-    ]]
+    let list: [String: Any] = [
+        "AllDisksAndPartitions": [
+            ["DeviceIdentifier": "disk7", "Partitions": [["DeviceIdentifier": "disk7s1", "VolumeName": "BOOT"]]],
+            [
+                "DeviceIdentifier": "disk9", "APFSPhysicalStores": [["DeviceIdentifier": "disk7s2"]],
+                "APFSVolumes": [["DeviceIdentifier": "disk9s1", "VolumeName": "Backup"]],
+            ],
+            ["DeviceIdentifier": "disk70", "VolumeName": "Other"],
+        ]
+    ]
 
     func disk(_ changes: [String: Any] = [:], startup: [String] = ["disk0s2"], registry: UInt64? = 1) -> Disk? {
         Disk(info: stick.merging(changes) { $1 }, list: list, startupStores: startup, registryID: registry)
@@ -47,8 +51,10 @@ import Testing
     @Test func recheckStopsOnAnyChange() throws {
         let chosen = try #require(disk())
         try chosen.recheck(in: [chosen])
-        let changed = [disk(["TotalSize": Int64(16_000_000_000)]), disk(["MediaName": "Other"]),
-                       disk(["DeviceIdentifier": "disk8"]), disk(registry: 2)]
+        let changed = [
+            disk(["TotalSize": Int64(16_000_000_000)]), disk(["MediaName": "Other"]),
+            disk(["DeviceIdentifier": "disk8"]), disk(registry: 2),
+        ]
         for other in changed {
             let other = try #require(other)
             #expect(throws: StickError.self) { try chosen.recheck(in: [other]) }
@@ -88,17 +94,22 @@ import Testing
         return root
     }
 
-    let windowsFiles = ["setup.exe", "bootmgr", "bootmgr.efi", "boot/bcd", "efi/boot/bootx64.efi",
-                        "sources/boot.wim", "sources/install.wim", "sources/setuphost.exe"]
+    let windowsFiles = [
+        "setup.exe", "bootmgr", "bootmgr.efi", "boot/bcd", "efi/boot/bootx64.efi",
+        "sources/boot.wim", "sources/install.wim", "sources/setuphost.exe",
+    ]
 
     @Test func detectsImages() throws {
         #expect(try ImageKind.detect(linuxImage()) == .raw)
         #expect(throws: StickError.self) { try ImageKind.detect(image("small.iso", Data(count: 10))) }
         #expect(throws: StickError.self) { try ImageKind.detect(image("zeros.iso", Data(count: 1 << 20))) }
-        #expect(throws: StickError.self) { try ImageKind.detect(image("a.img.xz", Data([0xFD, 0x37, 0x7A, 0x58, 0x5A]) + Data(count: 2000))) }
+        #expect(throws: StickError.self) {
+            try ImageKind.detect(image("a.img.xz", Data([0xFD, 0x37, 0x7A, 0x58, 0x5A]) + Data(count: 2000)))
+        }
 
         let windows = folder.appending(path: "win.iso")
-        try Shell.run("/usr/bin/hdiutil", ["makehybrid", "-iso", "-joliet", "-quiet", "-o", windows.path(), windowsFolder(windowsFiles).path()])
+        try Shell.run(
+            "/usr/bin/hdiutil", ["makehybrid", "-iso", "-joliet", "-quiet", "-o", windows.path(), windowsFolder(windowsFiles).path()])
         #expect(try ImageKind.detect(windows) == .windows)
         // Declares more data than the file has, as an unfinished download does.
         var cut = try Data(contentsOf: windows)
@@ -113,7 +124,9 @@ import Testing
         #expect(WindowsWriter.isBoot("sources/BOOT.WIM"))
         #expect(!WindowsWriter.isBoot("sources/SetupHost.exe"))
         #expect(!WindowsWriter.isBoot("sources/install.wim"))
-        #expect(throws: StickError.self) { try WindowsWriter.checkFits([.init(path: "sources/install.wim", size: 8 << 30)], diskSize: 8_000_000_000) }
+        #expect(throws: StickError.self) {
+            try WindowsWriter.checkFits([.init(path: "sources/install.wim", size: 8 << 30)], diskSize: 8_000_000_000)
+        }
     }
 
     // MARK: Writing

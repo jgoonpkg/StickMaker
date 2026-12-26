@@ -23,8 +23,8 @@ enum WindowsWriter {
         let files = try regularFiles(in: root)
         let names = Set(files.map { $0.path.lowercased() })
         guard names.contains("sources/boot.wim"),
-              names.contains("sources/install.wim") || names.contains("sources/install.esd"),
-              names.contains("efi/boot/bootx64.efi") || names.contains("efi/boot/bootaa64.efi")
+            names.contains("sources/install.wim") || names.contains("sources/install.esd"),
+            names.contains("efi/boot/bootx64.efi") || names.contains("efi/boot/bootaa64.efi")
         else { throw StickError("This isn't a Windows installer, and it can't be written to a stick as it is.") }
         return files
     }
@@ -48,7 +48,9 @@ enum WindowsWriter {
     static func checkFits(_ files: [File], diskSize: Int64) throws {
         let boot = files.filter(\.isBoot).reduce(0) { $0 + $1.size }
         let all = files.reduce(0) { $0 + $1.size }
-        guard boot < bootPartition * 9 / 10 else { throw StickError("This Windows version's startup files are too big for the 2 GB boot partition.") }
+        guard boot < bootPartition * 9 / 10 else {
+            throw StickError("This Windows version's startup files are too big for the 2 GB boot partition.")
+        }
         let needed = bootPartition + all + all / 20
         guard needed <= diskSize else {
             throw StickError("This stick is too small. It needs at least \(needed.formatted(.byteCount(style: .file))).")
@@ -90,7 +92,8 @@ enum WindowsWriter {
         return (try mountPoint(disk + "s1"), try mountPoint(disk + "s2"))
     }
 
-    static func copy(_ files: [File], from root: URL, boot: URL, install: URL, progress: ProgressHandler) throws -> [String: SHA256.Digest] {
+    static func copy(_ files: [File], from root: URL, boot: URL, install: URL, progress: ProgressHandler) throws -> [String: SHA256.Digest]
+    {
         let total = Double(max(1, files.reduce(0) { $0 + $1.size }))
         let block = Block()
         var digests: [String: SHA256.Digest] = [:], done = 0

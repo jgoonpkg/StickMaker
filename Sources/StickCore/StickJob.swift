@@ -2,7 +2,9 @@ import Foundation
 
 public enum StickJob {
     /// Erases `disk` and writes a verified copy of `image`. Returns false if the stick is fine but could not be ejected.
-    public static func run(image: URL, kind: ImageKind, disk: Disk, sha256 expected: String, progress: @escaping ProgressHandler) throws -> Bool {
+    public static func run(image: URL, kind: ImageKind, disk: Disk, sha256 expected: String, progress: @escaping ProgressHandler) throws
+        -> Bool
+    {
         let expected = expected.filter { !$0.isWhitespace }.lowercased()
         let size = Int64(try image.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
         guard try !disk.holds(image) else { throw StickError("The image is stored on this stick. Move it to your Mac first.") }
