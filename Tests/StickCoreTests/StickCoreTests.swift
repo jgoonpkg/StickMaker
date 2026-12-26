@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import Testing
+
 @testable import StickCore
 
 // Never touches a real drive: the writers run against temporary disk images.
@@ -206,7 +207,8 @@ import Testing
         var sockets: [Int32] = [-1, -1]
         try #require(socketpair(AF_UNIX, SOCK_STREAM, 0, &sockets) == 0)
         defer { close(sockets[0]) }
-        var control: [Int32] = [16, SOL_SOCKET, SCM_RIGHTS, file], byte: UInt8 = 0
+        var control: [Int32] = [16, SOL_SOCKET, SCM_RIGHTS, file]
+        var byte: UInt8 = 0
         let sent = withUnsafeMutablePointer(to: &byte) { bytePointer in
             control.withUnsafeMutableBytes { controlBytes in
                 var vector = iovec(iov_base: bytePointer, iov_len: 1)

@@ -17,7 +17,8 @@ enum RawWriter {
         try recheck()
 
         let block = Block()
-        var written = 0, hash = SHA256()
+        var written = 0
+        var hash = SHA256()
         while true {
             try Task.checkCancellation()
             let count = try block.fill(from: source)
@@ -40,7 +41,8 @@ enum RawWriter {
     static func verify(_ device: Int32, length: Int, expected: SHA256.Digest, progress: ProgressHandler) throws {
         guard lseek(device, 0, SEEK_SET) == 0 else { throw Shell.posixError("Could not read the stick back") }
         let block = Block()
-        var hash = SHA256(), done = 0
+        var hash = SHA256()
+        var done = 0
         while done < length {
             try Task.checkCancellation()
             let count = try block.fill(from: device, limit: min(Block.size, length - done))

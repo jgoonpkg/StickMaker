@@ -32,7 +32,8 @@ public struct Disk: Identifiable, Hashable, Sendable {
         name = info["MediaName"] as? String ?? "Unnamed drive"
         blockSize = info["DeviceBlockSize"] as? Int ?? 512
 
-        var volumes: [String] = [], deviceIDs = [id]
+        var volumes: [String] = []
+        var deviceIDs = [id]
         for entry in list["AllDisksAndPartitions"] as? [[String: Any]] ?? [] {
             let stores = (entry["APFSPhysicalStores"] as? [[String: Any]] ?? []).compactMap { $0["DeviceIdentifier"] as? String }
             guard let entryID = entry["DeviceIdentifier"] as? String,

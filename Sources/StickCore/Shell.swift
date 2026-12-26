@@ -10,7 +10,9 @@ public struct StickError: LocalizedError, Equatable {
 enum Shell {
     @discardableResult
     static func run(_ tool: String, _ arguments: [String]) throws -> Data {
-        let process = Process(), out = Pipe(), err = Pipe()
+        let process = Process()
+        let out = Pipe()
+        let err = Pipe()
         process.executableURL = URL(filePath: tool)
         process.arguments = arguments
         process.standardInput = FileHandle.nullDevice
@@ -56,7 +58,10 @@ enum Shell {
         process.arguments = ["-stdoutpipe", "-o", String(O_RDWR), path]
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle(fileDescriptor: sockets[1], closeOnDealloc: false)
-        do { try process.run() } catch { close(sockets[1]); throw error }
+        do { try process.run() } catch {
+            close(sockets[1])
+            throw error
+        }
         close(sockets[1])
         let descriptor = receiveDescriptor(from: sockets[0])
         process.waitUntilExit()

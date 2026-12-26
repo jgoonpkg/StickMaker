@@ -96,7 +96,8 @@ enum WindowsWriter {
     {
         let total = Double(max(1, files.reduce(0) { $0 + $1.size }))
         let block = Block()
-        var digests: [String: SHA256.Digest] = [:], done = 0
+        var digests: [String: SHA256.Digest] = [:]
+        var done = 0
         for file in files {
             let source = try openFile(root.appending(path: file.path), O_RDONLY)
             defer { close(source) }

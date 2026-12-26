@@ -5,7 +5,10 @@ import StickCore
 @MainActor @Observable
 final class StickModel {
     enum Phase {
-        case ready, working(StickProgress), finished(String), failed(String)
+        case ready
+        case working(StickProgress)
+        case finished(String)
+        case failed(String)
     }
 
     private(set) var image: URL?
