@@ -5,7 +5,10 @@ import StickCore
 @MainActor @Observable
 final class StickModel {
     enum Phase {
-        case ready, working(StickProgress), finished(String), failed(String)
+        case ready
+        case working(StickProgress)
+        case finished(String)
+        case failed(String)
     }
 
     private(set) var image: URL?
@@ -29,8 +32,7 @@ final class StickModel {
         phase = .ready
         isReadingImage = true
         defer { isReadingImage = false }
-        do { kind = try await Task.detached { try ImageKind.detect(url) }.value }
-        catch { imageProblem = error.localizedDescription }
+        do { kind = try await Task.detached { try ImageKind.detect(url) }.value } catch { imageProblem = error.localizedDescription }
     }
 
     func refreshDisks() async {
@@ -52,7 +54,8 @@ final class StickModel {
         phase = .working(StickProgress(step: "Preparing", fraction: 0))
         let hash = sha256
         let (updates, continuation) = AsyncStream.makeStream(of: StickProgress.self, bufferingPolicy: .bufferingNewest(1))
-        let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Making a bootable stick")
+        let activity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiated, .idleSystemSleepDisabled], reason: "Making a bootable stick")
         defer { ProcessInfo.processInfo.endActivity(activity) }
 
         let job = Task.detached {
@@ -67,9 +70,11 @@ final class StickModel {
         }
         do {
             let ejected = try await job.value
-            phase = .finished(ejected
-                ? "Every byte was checked against the image. You can unplug the stick."
-                : "Every byte was checked against the image, but something is still using the stick. Eject it in Finder before you unplug it.")
+            phase = .finished(
+                ejected
+                    ? "Every byte was checked against the image. You can unplug the stick."
+                    : "Every byte was checked against the image, but something is still using the stick. Eject it in Finder before you unplug it."
+            )
         } catch {
             let reason = error is CancellationError ? "Cancelled." : error.localizedDescription
             phase = .failed(touched ? "\(reason)\n\nThe stick is incomplete. Don't use it until you make it again." : reason)

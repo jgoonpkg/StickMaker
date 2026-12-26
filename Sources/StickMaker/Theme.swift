@@ -13,11 +13,12 @@ enum Appearance: String, CaseIterable {
 
     /// Set on the whole app, so alerts and Settings follow along too.
     @MainActor func apply() {
-        NSApplication.shared.appearance = switch self {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
-        }
+        NSApplication.shared.appearance =
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
     }
 }
 
@@ -60,11 +61,14 @@ struct Palette: Equatable {
     /// One diagonal sweep, so no bright spot sits behind the icon.
     func mesh(_ scheme: ColorScheme) -> [Color] {
         if scheme == .light {
-            let pale = main.mix(with: .white, by: 0.88), soft = main.mix(with: .white, by: 0.76)
-            let mid = main.mix(with: .white, by: 0.62), last = end.mix(with: .white, by: 0.58)
+            let pale = main.mix(with: .white, by: 0.88)
+            let soft = main.mix(with: .white, by: 0.76)
+            let mid = main.mix(with: .white, by: 0.62)
+            let last = end.mix(with: .white, by: 0.58)
             return [.white, pale, soft, pale, soft, mid, soft, mid, last]
         }
-        let dark = deep.mix(with: .black, by: 0.35), soft = deep.mix(with: main, by: 0.45)
+        let dark = deep.mix(with: .black, by: 0.35)
+        let soft = deep.mix(with: main, by: 0.45)
         return [dark, deep, soft, deep, soft, main, soft, main, end]
     }
 }
@@ -90,11 +94,18 @@ struct SettingsView: View {
     }
 
     private func swatch(_ option: Theme) -> some View {
-        Button { theme = option } label: {
+        Button {
+            theme = option
+        } label: {
             VStack(spacing: 6) {
                 Circle()
-                    .fill(option.palette.map { AnyShapeStyle(LinearGradient(colors: [$0.deep, $0.main, $0.end], startPoint: .topLeading, endPoint: .bottomTrailing)) }
-                        ?? AnyShapeStyle(.background))
+                    .fill(
+                        option.palette.map {
+                            AnyShapeStyle(
+                                LinearGradient(colors: [$0.deep, $0.main, $0.end], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                            ?? AnyShapeStyle(.background)
+                    )
                     .overlay { Circle().strokeBorder(.separator) }
                     .frame(width: 34, height: 34)
                     .padding(4)

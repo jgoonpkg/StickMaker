@@ -188,7 +188,9 @@ struct ContentView: View {
                 .controlSize(.extraLarge)
                 .glassEffectID("action", in: glass)
         } else {
-            Button { isConfirming = true } label: {
+            Button {
+                isConfirming = true
+            } label: {
                 Text("Erase and Make Stick…").frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassProminent)

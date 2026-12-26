@@ -17,14 +17,14 @@ public struct Disk: Identifiable, Hashable, Sendable {
     /// Nil unless this is a whole, physical, external, writable drive that macOS isn't running from.
     init?(info: [String: Any], list: [String: Any], startupStores: [String], registryID: UInt64?) {
         guard let id = info["DeviceIdentifier"] as? String,
-              info["WholeDisk"] as? Bool == true,
-              info["Internal"] as? Bool == false,
-              info["WritableMedia"] as? Bool == true,
-              let bus = info["BusProtocol"] as? String, bus != "Disk Image",
-              info["VirtualOrPhysical"] as? String != "Virtual",
-              let size = info["TotalSize"] as? Int64, size > 0,
-              let registryID,
-              !startupStores.contains(where: { Disk.belongs($0, to: id) })
+            info["WholeDisk"] as? Bool == true,
+            info["Internal"] as? Bool == false,
+            info["WritableMedia"] as? Bool == true,
+            let bus = info["BusProtocol"] as? String, bus != "Disk Image",
+            info["VirtualOrPhysical"] as? String != "Virtual",
+            let size = info["TotalSize"] as? Int64, size > 0,
+            let registryID,
+            !startupStores.contains(where: { Disk.belongs($0, to: id) })
         else { return nil }
         self.id = id
         self.size = size
@@ -32,11 +32,13 @@ public struct Disk: Identifiable, Hashable, Sendable {
         name = info["MediaName"] as? String ?? "Unnamed drive"
         blockSize = info["DeviceBlockSize"] as? Int ?? 512
 
-        var volumes: [String] = [], deviceIDs = [id]
+        var volumes: [String] = []
+        var deviceIDs = [id]
         for entry in list["AllDisksAndPartitions"] as? [[String: Any]] ?? [] {
             let stores = (entry["APFSPhysicalStores"] as? [[String: Any]] ?? []).compactMap { $0["DeviceIdentifier"] as? String }
             guard let entryID = entry["DeviceIdentifier"] as? String,
-                  entryID == id || stores.contains(where: { Disk.belongs($0, to: id) }) else { continue }
+                entryID == id || stores.contains(where: { Disk.belongs($0, to: id) })
+            else { continue }
             deviceIDs.append(entryID)
             let parts = (entry["Partitions"] as? [[String: Any]] ?? []) + (entry["APFSVolumes"] as? [[String: Any]] ?? [])
             volumes += ([entry] + parts).compactMap { $0["VolumeName"] as? String }.filter { !$0.isEmpty }
@@ -53,7 +55,8 @@ public struct Disk: Identifiable, Hashable, Sendable {
     public static func external() throws -> [Disk] {
         let list = try Shell.diskutilPlist("list", "-plist")
         let startup = try Shell.diskutilPlist("info", "-plist", "/")
-        let stores = (startup["APFSPhysicalStores"] as? [[String: Any]] ?? []).compactMap { $0["APFSPhysicalStore"] as? String }
+        let stores =
+            (startup["APFSPhysicalStores"] as? [[String: Any]] ?? []).compactMap { $0["APFSPhysicalStore"] as? String }
             + [startup["ParentWholeDisk"] as? String].compactMap { $0 }
         return (list["WholeDisks"] as? [String] ?? []).compactMap { id in
             // A drive unplugged between the two calls is simply left out.
